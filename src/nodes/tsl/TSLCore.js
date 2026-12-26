@@ -1262,6 +1262,10 @@ class FnNode extends Node {
 
 			layout = fullLayout;
 
+		} else if ( layout.type !== undefined ) {
+
+			this.shaderNode.nodeType = layout.type;
+
 		}
 
 		this.shaderNode.setLayout( layout );

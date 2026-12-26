@@ -1,4 +1,4 @@
-import { float, int, nodeObject, nodeObjectAssignable } from '../../../../../src/Three.TSL.js';
+import { Fn, float, int, nodeObject, nodeObjectAssignable } from '../../../../../src/Three.TSL.js';
 
 export default QUnit.module( 'Nodes', () => {
 
@@ -43,6 +43,44 @@ export default QUnit.module( 'Nodes', () => {
 				assert.strictEqual( first.isWeak, shared.isWeak, 'The copy preserves implicit numeric typing' );
 				assert.strictEqual( first.toAssignable(), first, 'toAssignable() preserves node identity' );
 				assert.strictEqual( nodeObjectAssignable( first ), first, 'A node outside the shared cache retains its identity' );
+
+			} );
+
+			QUnit.test( 'FnNode.setLayout sets shaderNode.nodeType', ( assert ) => {
+
+				const voidFn = Fn( ( [ x ] ) => {
+
+					x.addAssign( 1 );
+
+				} ).setLayout( {
+					name: 'voidFn',
+					type: 'void',
+					inputs: [ { name: 'x', type: 'float' } ]
+				} );
+
+				const floatFn = Fn( ( [ x ] ) => x.mul( 2 ) ).setLayout( {
+					name: 'floatFn',
+					type: 'float',
+					inputs: [ { name: 'x', type: 'float' } ]
+				} );
+
+				const voidFnCtor = Fn( ( [ x ] ) => {
+
+					x.addAssign( 1 );
+
+				}, {
+					name: 'voidFnCtor',
+					type: 'void',
+					inputs: [ { name: 'x', type: 'float' } ]
+				} );
+
+				assert.strictEqual( voidFn.shaderNode.nodeType, 'void', 'setLayout sets void nodeType' );
+				assert.strictEqual( floatFn.shaderNode.nodeType, 'float', 'setLayout sets float nodeType' );
+				assert.strictEqual( voidFnCtor.shaderNode.nodeType, 'void', 'Fn constructor with full layout sets void nodeType' );
+
+				const v = float( 1 ).toVar();
+				assert.false( voidFn( v ).assignable, 'void layout call is stacked rather than returned assignable' );
+				assert.true( floatFn( v ).assignable, 'float layout call remains assignable' );
 
 			} );
 
