@@ -132,9 +132,9 @@ export function getTypedArrayFromType( type ) {
 	if ( /[iu]?vec\d/.test( type ) ) {
 
 		// Handle int vectors
-		if ( type.startsWith( 'ivec' ) ) return Int32Array;
+		if ( type.startsWith( 'ivec' ) || /vec\d(?:i|<\s*i32\s*>)$/.test( type ) ) return Int32Array;
 		// Handle uint vectors
-		if ( type.startsWith( 'uvec' ) ) return Uint32Array;
+		if ( type.startsWith( 'uvec' ) || /vec\d(?:u|<\s*u32\s*>)$/.test( type ) ) return Uint32Array;
 		// Default to float vectors
 		return Float32Array;
 
@@ -144,9 +144,9 @@ export function getTypedArrayFromType( type ) {
 	if ( /mat\d/.test( type ) ) return Float32Array;
 
 	// Basic types
-	if ( /float/.test( type ) ) return Float32Array;
-	if ( /uint/.test( type ) ) return Uint32Array;
-	if ( /int/.test( type ) ) return Int32Array;
+	if ( /float|f32/.test( type ) ) return Float32Array;
+	if ( /uint|u32/.test( type ) ) return Uint32Array;
+	if ( /int|i32/.test( type ) ) return Int32Array;
 
 	throw new Error( `THREE.NodeUtils: Unsupported type: ${type}` );
 
@@ -162,13 +162,13 @@ export function getTypedArrayFromType( type ) {
  */
 export function getLengthFromType( type ) {
 
-	if ( /float|int|uint|bool/.test( type ) ) return 1;
 	if ( /vec2/.test( type ) ) return 2;
 	if ( /vec3/.test( type ) ) return 3;
 	if ( /vec4/.test( type ) ) return 4;
 	if ( /mat2/.test( type ) ) return 4;
 	if ( /mat3/.test( type ) ) return 9;
 	if ( /mat4/.test( type ) ) return 16;
+	if ( /float|int|uint|bool|f32|i32|u32/.test( type ) ) return 1;
 
 	error( `TSL: Unsupported type: ${ type }`, new StackTrace() );
 
@@ -184,13 +184,13 @@ export function getLengthFromType( type ) {
  */
 export function getMemoryLengthFromType( type ) {
 
-	if ( /float|int|uint|bool/.test( type ) ) return 1;
 	if ( /vec2/.test( type ) ) return 2;
 	if ( /vec3/.test( type ) ) return 3;
 	if ( /vec4/.test( type ) ) return 4;
 	if ( /mat2/.test( type ) ) return 4;
 	if ( /mat3/.test( type ) ) return 12;
 	if ( /mat4/.test( type ) ) return 16;
+	if ( /float|int|uint|bool|f32|i32|u32/.test( type ) ) return 1;
 
 	error( `TSL: Unsupported type: ${ type }`, new StackTrace() );
 
@@ -206,13 +206,13 @@ export function getMemoryLengthFromType( type ) {
  */
 export function getAlignmentFromType( type ) {
 
-	if ( /float|int|uint|bool/.test( type ) ) return 1;
 	if ( /vec2/.test( type ) ) return 2;
 	if ( /vec3/.test( type ) ) return 4;
 	if ( /vec4/.test( type ) ) return 4;
 	if ( /mat2/.test( type ) ) return 2;
 	if ( /mat3/.test( type ) ) return 4;
 	if ( /mat4/.test( type ) ) return 4;
+	if ( /float|int|uint|bool|f32|i32|u32/.test( type ) ) return 1;
 
 	error( `TSL: Unsupported type: ${ type }`, new StackTrace() );
 
